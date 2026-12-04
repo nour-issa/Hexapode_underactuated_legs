@@ -1,1 +1,0 @@
-# Hexapode_underactuated_legs
