@@ -19,3 +19,6 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+
+# Windows download markers
+*:Zone.Identifier
