@@ -1,0 +1,321 @@
+{
+ "masse_patte_g": 169,
+ "robot_calcul_g": 2265,
+ "charge_pied_tripode_N": 7.4,
+ "articulations": [
+  {
+   "art": "A",
+   "piece": "coulisseau",
+   "vis": "M5.0",
+   "F_marche_N": 347,
+   "F_blocage_N": 308,
+   "p_marche_MPa": 11.6,
+   "p_blocage_MPa": 10.3,
+   "paroi_mm": 3.35,
+   "arrach_blocage_MPa": 7.7
+  },
+  {
+   "art": "A",
+   "piece": "bielle_cA1",
+   "vis": "M5.0",
+   "F_marche_N": 347,
+   "F_blocage_N": 308,
+   "p_marche_MPa": 11.6,
+   "p_blocage_MPa": 10.3,
+   "paroi_mm": 2.85,
+   "arrach_blocage_MPa": 9.0
+  },
+  {
+   "art": "A",
+   "piece": "bielle_cA2",
+   "vis": "M5.0",
+   "F_marche_N": 347,
+   "F_blocage_N": 308,
+   "p_marche_MPa": 11.6,
+   "p_blocage_MPa": 10.3,
+   "paroi_mm": 2.85,
+   "arrach_blocage_MPa": 9.0
+  },
+  {
+   "art": "C1",
+   "piece": "bielle_cA1",
+   "vis": "M5.0",
+   "F_marche_N": 315,
+   "F_blocage_N": 279,
+   "p_marche_MPa": 10.5,
+   "p_blocage_MPa": 9.3,
+   "paroi_mm": 2.85,
+   "arrach_blocage_MPa": 8.2
+  },
+  {
+   "art": "C1",
+   "piece": "femur",
+   "vis": "M5.0",
+   "F_marche_N": 315,
+   "F_blocage_N": 279,
+   "p_marche_MPa": 10.5,
+   "p_blocage_MPa": 9.3,
+   "paroi_mm": 4.35,
+   "arrach_blocage_MPa": 5.3
+  },
+  {
+   "art": "C2",
+   "piece": "bielle_cA2",
+   "vis": "M3",
+   "F_marche_N": 32,
+   "F_blocage_N": 29,
+   "p_marche_MPa": 1.8,
+   "p_blocage_MPa": 1.6,
+   "paroi_mm": 2.85,
+   "arrach_blocage_MPa": 0.8
+  },
+  {
+   "art": "C2",
+   "piece": "rotor",
+   "vis": "M3",
+   "F_marche_N": 32,
+   "F_blocage_N": 29,
+   "p_marche_MPa": 1.8,
+   "p_blocage_MPa": 1.6,
+   "paroi_mm": 3.35,
+   "arrach_blocage_MPa": 0.7
+  },
+  {
+   "art": "P2",
+   "piece": "bielle_c2",
+   "vis": "M3",
+   "F_marche_N": 66,
+   "F_blocage_N": 58,
+   "p_marche_MPa": 3.6,
+   "p_blocage_MPa": 3.2,
+   "paroi_mm": 2.85,
+   "arrach_blocage_MPa": 1.7
+  },
+  {
+   "art": "P2",
+   "piece": "rotor",
+   "vis": "M3",
+   "F_marche_N": 66,
+   "F_blocage_N": 58,
+   "p_marche_MPa": 3.6,
+   "p_blocage_MPa": 3.2,
+   "paroi_mm": 3.35,
+   "arrach_blocage_MPa": 1.4
+  },
+  {
+   "art": "P3",
+   "piece": "rotor",
+   "vis": "M3",
+   "F_marche_N": 14,
+   "F_blocage_N": 13,
+   "p_marche_MPa": 0.8,
+   "p_blocage_MPa": 0.7,
+   "paroi_mm": 3.35,
+   "arrach_blocage_MPa": 0.3
+  },
+  {
+   "art": "P3",
+   "piece": "bielle_ca",
+   "vis": "M3",
+   "F_marche_N": 14,
+   "F_blocage_N": 13,
+   "p_marche_MPa": 0.8,
+   "p_blocage_MPa": 0.7,
+   "paroi_mm": 2.85,
+   "arrach_blocage_MPa": 0.4
+  },
+  {
+   "art": "Q2",
+   "piece": "bielle_c2",
+   "vis": "M3",
+   "F_marche_N": 66,
+   "F_blocage_N": 58,
+   "p_marche_MPa": 3.6,
+   "p_blocage_MPa": 3.2,
+   "paroi_mm": 2.85,
+   "arrach_blocage_MPa": 1.7
+  },
+  {
+   "art": "Q2",
+   "piece": "tibia",
+   "vis": "M3",
+   "F_marche_N": 66,
+   "F_blocage_N": 58,
+   "p_marche_MPa": 3.6,
+   "p_blocage_MPa": 3.2,
+   "paroi_mm": 3.35,
+   "arrach_blocage_MPa": 1.4
+  },
+  {
+   "art": "Q3",
+   "piece": "relais",
+   "vis": "M3",
+   "F_marche_N": 14,
+   "F_blocage_N": 13,
+   "p_marche_MPa": 0.8,
+   "p_blocage_MPa": 0.7,
+   "paroi_mm": 3.35,
+   "arrach_blocage_MPa": 0.3
+  },
+  {
+   "art": "Q3",
+   "piece": "bielle_ca",
+   "vis": "M3",
+   "F_marche_N": 14,
+   "F_blocage_N": 13,
+   "p_marche_MPa": 0.8,
+   "p_blocage_MPa": 0.7,
+   "paroi_mm": 2.85,
+   "arrach_blocage_MPa": 0.4
+  },
+  {
+   "art": "Q4",
+   "piece": "bielle_cb",
+   "vis": "M3",
+   "F_marche_N": 43,
+   "F_blocage_N": 38,
+   "p_marche_MPa": 2.4,
+   "p_blocage_MPa": 2.1,
+   "paroi_mm": 2.85,
+   "arrach_blocage_MPa": 1.1
+  },
+  {
+   "art": "Q4",
+   "piece": "relais",
+   "vis": "M3",
+   "F_marche_N": 43,
+   "F_blocage_N": 38,
+   "p_marche_MPa": 2.4,
+   "p_blocage_MPa": 2.1,
+   "paroi_mm": 3.35,
+   "arrach_blocage_MPa": 0.9
+  },
+  {
+   "art": "Q5",
+   "piece": "bielle_cb",
+   "vis": "M3",
+   "F_marche_N": 43,
+   "F_blocage_N": 38,
+   "p_marche_MPa": 2.4,
+   "p_blocage_MPa": 2.1,
+   "paroi_mm": 2.85,
+   "arrach_blocage_MPa": 1.1
+  },
+  {
+   "art": "Q5",
+   "piece": "tarse",
+   "vis": "M3",
+   "F_marche_N": 43,
+   "F_blocage_N": 38,
+   "p_marche_MPa": 2.4,
+   "p_blocage_MPa": 2.1,
+   "paroi_mm": 5.35,
+   "arrach_blocage_MPa": 0.6
+  },
+  {
+   "art": "D",
+   "piece": "relais",
+   "vis": "M5.0",
+   "F_marche_N": 123,
+   "F_blocage_N": 111,
+   "p_marche_MPa": 4.1,
+   "p_blocage_MPa": 3.7,
+   "paroi_mm": 4.35,
+   "arrach_blocage_MPa": 2.1
+  },
+  {
+   "art": "D",
+   "piece": "tibia",
+   "vis": "M5.0",
+   "F_marche_N": 123,
+   "F_blocage_N": 111,
+   "p_marche_MPa": 4.1,
+   "p_blocage_MPa": 3.7,
+   "paroi_mm": 4.35,
+   "arrach_blocage_MPa": 2.1
+  },
+  {
+   "art": "D",
+   "piece": "femur",
+   "vis": "M5.0",
+   "F_marche_N": 123,
+   "F_blocage_N": 111,
+   "p_marche_MPa": 4.1,
+   "p_blocage_MPa": 3.7,
+   "paroi_mm": 4.35,
+   "arrach_blocage_MPa": 2.1
+  },
+  {
+   "art": "G",
+   "piece": "tarse",
+   "vis": "M4",
+   "F_marche_N": 57,
+   "F_blocage_N": 53,
+   "p_marche_MPa": 2.4,
+   "p_blocage_MPa": 2.2,
+   "paroi_mm": 4.85,
+   "arrach_blocage_MPa": 0.9
+  },
+  {
+   "art": "G",
+   "piece": "tibia",
+   "vis": "M4",
+   "F_marche_N": 57,
+   "F_blocage_N": 53,
+   "p_marche_MPa": 2.4,
+   "p_blocage_MPa": 2.2,
+   "paroi_mm": 4.85,
+   "arrach_blocage_MPa": 0.9
+  }
+ ],
+ "vis_cisaillement_blocage_MPa": {
+  "A": 35,
+  "C1": 32,
+  "C2": 6,
+  "P2": 12,
+  "P3": 3,
+  "Q2": 12,
+  "Q3": 3,
+  "Q4": 7,
+  "Q5": 7,
+  "D": 13,
+  "G": 6
+ },
+ "vis_limite_cisaillement_8.8_MPa": 380,
+ "hanche_bague_PLA": {
+  "portee_mm": 14.5,
+  "porte_a_faux_mm": 16.5,
+  "p_marche_MPa": 29.5,
+  "p_blocage_MPa": 26.3,
+  "vis_M8_flexion_blocage_MPa": 242
+ },
+ "pignon_PLA_Lewis": {
+  "Ft_blocage_N": 103,
+  "contrainte_MPa": 24.8,
+  "limite_PLA_MPa": 50,
+  "note": "au sol l'effort du pied passe par le verrou (cA1 perpendiculaire au rail), pas par les dents"
+ },
+ "verrou_appui": {
+  "engagement_mm": 11.4,
+  "R1_paroi_basse_marche_N": 425,
+  "R2_paroi_haute_marche_N": 110,
+  "pression_marche_MPa": 12.4,
+  "limite_PLA_compression_MPa": 50,
+  "paroi_n_mm": 10.8
+ },
+ "pointe_D4.8": {
+  "bras_mm": 17.5,
+  "F_laterale_N": 7.4,
+  "flexion_MPa": 11.9,
+  "limite_couches_MPa": 25,
+  "goupille_M2_matage_MPa": 1.9
+ },
+ "alertes": [
+  "A/coulisseau : pression marche 11.6 MPa > 5.0 (usure)",
+  "A/bielle_cA1 : pression marche 11.6 MPa > 5.0 (usure)",
+  "A/bielle_cA2 : pression marche 11.6 MPa > 5.0 (usure)",
+  "C1/bielle_cA1 : pression marche 10.5 MPa > 5.0 (usure)",
+  "C1/femur : pression marche 10.5 MPa > 5.0 (usure)",
+  "hanche : pression marche 29.5 MPa > 5.0"
+ ]
+}

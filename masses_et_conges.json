@@ -1,0 +1,145 @@
+{
+ "masses_g_PLA_plein": {
+  "01_coxa": 50.3,
+  "02_joue_exterieure": 37.9,
+  "03_femur": 8.7,
+  "04_rotor_hanche": 2.1,
+  "05_tibia": 7.4,
+  "06_relais_genou": 1.5,
+  "07_tarse_pied": 7.5,
+  "08_pointe": 2.0,
+  "09_bielle_entree_femur_cA1": 2.2,
+  "10_bielle_entree_rotor_cA2": 1.8,
+  "11_bielle_tibia_c2": 4.2,
+  "12_bielle_relais_ca": 5.7,
+  "13_bielle_tarse_corps": 3.2,
+  "14_bielle_tarse_tige": 2.6,
+  "15_coulisseau": 9.7,
+  "16_bride_servo": 4.0,
+  "17_pignon_m1.5_Z14": 6.6,
+  "18_bagues_hanche_x2": 1.0,
+  "19_bague_pignon": 0.3,
+  "20_galets_x4": 1.4
+ },
+ "conges": {
+  "coxa": [
+   0.6,
+   [
+    77,
+    97
+   ]
+  ],
+  "joue": [
+   0.6,
+   [
+    115,
+    197
+   ]
+  ],
+  "femur": [
+   0.0,
+   [
+    0,
+    0
+   ]
+  ],
+  "rotor": [
+   0.0,
+   [
+    0,
+    0
+   ]
+  ],
+  "relais": [
+   0.0,
+   [
+    0,
+    0
+   ]
+  ],
+  "tibia": [
+   0.0,
+   [
+    0,
+    0
+   ]
+  ],
+  "tarse": [
+   0.6,
+   [
+    9,
+    13
+   ]
+  ],
+  "pointe": [
+   0.8,
+   [
+    2,
+    2
+   ]
+  ],
+  "bielle_cA1": [
+   0.0,
+   [
+    0,
+    0
+   ]
+  ],
+  "bielle_cA2": [
+   0.0,
+   [
+    0,
+    0
+   ]
+  ],
+  "bielle_c2": [
+   0.0,
+   [
+    0,
+    0
+   ]
+  ],
+  "bielle_ca": [
+   0.0,
+   [
+    0,
+    0
+   ]
+  ],
+  "bielle_cb_corps": [
+   1.0,
+   [
+    2,
+    2
+   ]
+  ],
+  "bielle_cb_tige": [
+   0.4,
+   [
+    2,
+    2
+   ]
+  ],
+  "coulisseau": [
+   0.6,
+   [
+    19,
+    20
+   ]
+  ],
+  "bride_servo": [
+   0.6,
+   [
+    0,
+    60
+   ]
+  ],
+  "pignon": [
+   0.0,
+   [
+    0,
+    0
+   ]
+  ]
+ }
+}

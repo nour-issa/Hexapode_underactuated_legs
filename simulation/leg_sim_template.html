@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Final_leg_hexa V2.4f – leg kinematics simulation</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1d22; color: #e6e6e6; font: 13px/1.4 system-ui, sans-serif; }
+  #view { position: absolute; inset: 0; }
+  #panel { position: absolute; top: 12px; left: 12px; width: 290px; background: rgba(20,22,27,.88); border: 1px solid #333; border-radius: 8px; padding: 12px 14px; }
+  #panel h1 { font-size: 14px; margin: 0 0 8px; }
+  #panel label { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+  #panel input[type=range] { flex: 1; }
+  .row { display: flex; gap: 6px; margin: 8px 0; }
+  button { flex: 1; background: #2c3e57; color: #fff; border: 1px solid #44597a; border-radius: 5px; padding: 5px; cursor: pointer; }
+  button:hover { background: #36506f; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  td { padding: 1px 0; } td:last-child { text-align: right; }
+  #plot { width: 100%; height: 170px; background: #121317; border-radius: 5px; margin-top: 8px; }
+  .hint { color: #8a8f99; font-size: 11px; margin-top: 6px; }
+  #err { color: #ff7b72; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="panel">
+  <h1>Hexapod leg V2.4f (right) — kinematics</h1>
+  <label>Slider lift <input id="s" type="range" min="0" max="15" step="0.05" value="0"></label>
+  <label>Speed <input id="speed" type="range" min="0.1" max="3" step="0.1" value="1"></label>
+  <div class="row"><button id="play">⏸ Pause</button><button id="cam">Front view</button></div>
+  <label><input id="ghost" type="checkbox" checked> See-through coxa / joue</label>
+  <label><input id="skel" type="checkbox" checked> Show linkage skeleton</label>
+  <label><input id="trace" type="checkbox" checked> Show foot path</label>
+  <table>
+    <tr><td>Slider travel (rack)</td><td id="o_s"></td></tr>
+    <tr><td>Servo angle</td><td id="o_th"></td></tr>
+    <tr><td>Foot lift (z)</td><td id="o_fz"></td></tr>
+    <tr><td>Foot reach (x)</td><td id="o_fx"></td></tr>
+    <tr><td>Femur angle</td><td id="o_fe"></td></tr>
+    <tr><td>Knee angle (femur/tibia)</td><td id="o_kn"></td></tr>
+  </table>
+  <canvas id="plot"></canvas>
+  <div class="hint">Plot: foot tip path in the leg plane (x→ out, z↑), relative to ground pose.
+  0 mm = foot on ground, 15 mm = leg fully lifted. Drag to orbit, wheel to zoom, right-drag to pan.</div>
+  <div id="err"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const M = /*__MODEL__*/null;
+const V = (p) => new THREE.Vector2(p[0], p[1]);
+const S = Object.fromEntries(Object.entries(M.S).map(([k, v]) => [k, V(v)]));
+const dv = V(M.A_up).sub(S.A).normalize();          // rail direction (towards lifted pose)
+const L = (a, b) => S[a].distanceTo(S[b]);
+
+// ---------- kinematics: 1 DOF closed chain, solved by circle intersections ----------
+function cc(p0, r0, p1, r1, prev) {
+  const d = p1.distanceTo(p0), a = (r0 * r0 - r1 * r1 + d * d) / (2 * d), h2 = r0 * r0 - a * a;
+  if (h2 < 0) throw new Error('linkage cannot close (singular)');
+  const h = Math.sqrt(h2), e = p1.clone().sub(p0).divideScalar(d), m = p0.clone().addScaledVector(e, a);
+  const n = new THREE.Vector2(-e.y, e.x), s1 = m.clone().addScaledVector(n, h), s2 = m.clone().addScaledVector(n, -h);
+  return s1.distanceTo(prev) < s2.distanceTo(prev) ? s1 : s2;
+}
+const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+function rigid(a0, b0, a1, b1, p0) {           // point p0 of the body that maps a0->a1 and direction a0b0 -> a1b1
+  const t = ang(a1, b1) - ang(a0, b0), c = Math.cos(t), s = Math.sin(t), v = p0.clone().sub(a0);
+  return new THREE.Vector2(a1.x + c * v.x - s * v.y, a1.y + s * v.x + c * v.y);
+}
+function solve(s, prev) {
+  const P = { B: S.B.clone(), A: S.A.clone().addScaledVector(dv, s), PIN: S.PIN };
+  P.C1 = cc(P.B, L('B', 'C1'), P.A, L('A', 'C1'), prev.C1); P.D = rigid(S.B, S.C1, P.B, P.C1, S.D);
+  P.C2 = cc(P.B, L('B', 'C2'), P.A, L('A', 'C2'), prev.C2);
+  P.P2 = rigid(S.B, S.C2, P.B, P.C2, S.P2); P.P3 = rigid(S.B, S.C2, P.B, P.C2, S.P3);
+  P.Q2 = cc(P.D, L('D', 'Q2'), P.P2, L('P2', 'Q2'), prev.Q2); P.G = rigid(S.D, S.Q2, P.D, P.Q2, S.G);
+  P.Q3 = cc(P.D, L('D', 'Q3'), P.P3, L('P3', 'Q3'), prev.Q3); P.Q4 = rigid(S.D, S.Q3, P.D, P.Q3, S.Q4);
+  P.Q5 = cc(P.G, L('G', 'Q5'), P.Q4, L('Q4', 'Q5'), prev.Q5); P.F = rigid(S.G, S.Q5, P.G, P.Q5, S.F);
+  return P;
+}
+// precompute a fine table, marching from the ground pose so every intersection keeps its assembly branch
+const N = 600, TABLE = [];
+{ let prev = S; for (let i = 0; i <= N; i++) { prev = solve(M.stroke * i / N, prev); TABLE.push(prev); } }
+const poseAt = (s) => solve(s, TABLE[Math.round(Math.min(Math.max(s / M.stroke, 0), 1) * N)]);
+
+// self-check against the CAD lifted pose
+{ const up = TABLE[N]; let e = 0; for (const k in M.U) e = Math.max(e, up[k].distanceTo(V(M.U[k])));
+  console.log('max joint error vs CAD lifted pose: ' + e.toFixed(3) + ' mm'); }
+
+// ---------- body transforms (pose in the xz plane, CAD frame: x out, y along joint axes, z up) ----------
+const BODY = { femur: ['B', 'C1'], rotor: ['B', 'C2'], tibia: ['D', 'Q2'], relais: ['D', 'Q3'], tarse: ['G', 'Q5'],
+  cA1: ['A', 'C1'], cA2: ['A', 'C2'], c2: ['P2', 'Q2'], ca: ['P3', 'Q3'], cb: ['Q4', 'Q5'] };
+function mat(t, a0, a1) {               // rotate by t (x towards z) then bring a0 onto a1
+  const c = Math.cos(t), s = Math.sin(t);
+  const tx = a1.x - (c * a0.x - s * a0.y), tz = a1.y - (s * a0.x + c * a0.y);
+  return new THREE.Matrix4().set(c, 0, -s, tx, 0, 1, 0, 0, s, 0, c, tz, 0, 0, 0, 1);
+}
+function bodyMatrix(body, P, s) {
+  if (body === 'fixed') return new THREE.Matrix4();
+  if (body === 'slider') return mat(0, S.A, P.A);
+  if (body === 'pinion') return mat(-s / M.R_pin, S.PIN, S.PIN);
+  const [a, b] = BODY[body];
+  return mat(ang(P[a], P[b]) - ang(S[a], S[b]), S[a], P[a]);
+}
+
+// ---------- scene ----------
+const el = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio); el.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1b1d22);
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000); camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, renderer.domElement);
+function frontView() { camera.position.set(180, -560, 60); controls.target.set(150, 0, -40); controls.update(); }
+function isoView() { camera.position.set(420, -420, 220); controls.target.set(130, 0, -40); controls.update(); }
+isoView();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(200, -300, 400); scene.add(sun);
+const grid = new THREE.GridHelper(500, 25, 0x555a66, 0x30343c); grid.rotation.x = Math.PI / 2;
+grid.position.set(150, 0, S.F.y); scene.add(grid);
+
+const COL = { struct: 0x3d7fd6, meca: 0xf08a24, tip: 0xdddddd };
+const meshes = [];
+for (const [name, p] of Object.entries(M.parts)) {
+  const raw = Uint8Array.from(atob(p.data), (c) => c.charCodeAt(0));
+  const q = new Int16Array(raw.buffer), f = new Float32Array(q.length);
+  for (let i = 0; i < q.length; i++) f[i] = q[i] / 100;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.computeVertexNormals();
+  const ghostable = name === 'coxa' || name === 'joue';
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: COL[p.grp], metalness: 0.05, roughness: 0.6, flatShading: true }));
+  m.matrixAutoUpdate = false; m.userData = { body: p.body, ghostable }; scene.add(m); meshes.push(m);
+}
+
+// skeleton (drawn in front of the leg) + joint markers
+const LINKS = [['B', 'C1'], ['B', 'D'], ['C1', 'D'], ['B', 'C2'], ['B', 'P2'], ['B', 'P3'], ['A', 'C1'], ['A', 'C2'], ['P2', 'Q2'], ['P3', 'Q3'],
+  ['D', 'Q2'], ['D', 'G'], ['Q2', 'G'], ['D', 'Q3'], ['D', 'Q4'], ['Q3', 'Q4'], ['Q4', 'Q5'], ['G', 'Q5'], ['G', 'F'], ['Q5', 'F']];
+const YS = 5;   // mid-plane of the link stack (y -9.5 .. 29)
+const skelGeo = new THREE.BufferGeometry(); skelGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(LINKS.length * 6), 3));
+const skel = new THREE.LineSegments(skelGeo, new THREE.LineBasicMaterial({ color: 0x7CFC9A, depthTest: false }));
+skel.renderOrder = 10; scene.add(skel);
+const jointNames = ['A', 'B', 'C1', 'C2', 'D', 'G', 'P2', 'P3', 'Q2', 'Q3', 'Q4', 'Q5', 'F'];
+const dots = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(jointNames.length * 3), 3)),
+  new THREE.PointsMaterial({ color: 0xffffff, size: 6, sizeAttenuation: false, depthTest: false }));
+dots.renderOrder = 11; scene.add(dots);
+const rail = new THREE.Line(new THREE.BufferGeometry().setFromPoints([S.A, TABLE[N].A].map((p) => new THREE.Vector3(p.x, YS, p.y))),
+  new THREE.LineBasicMaterial({ color: 0xffd34d, depthTest: false })); rail.renderOrder = 10; scene.add(rail);
+const path = new THREE.Line(new THREE.BufferGeometry().setFromPoints(TABLE.map((P) => new THREE.Vector3(P.F.x, YS, P.F.y))),
+  new THREE.LineBasicMaterial({ color: 0xff5c8a, depthTest: false })); path.renderOrder = 10; scene.add(path);
+
+// ---------- 2D plot of the foot path ----------
+const cv = document.getElementById('plot'), cx = cv.getContext('2d');
+function plot(P) {
+  const w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = cv.clientHeight * devicePixelRatio;
+  const pts = TABLE.map((Q) => [Q.F.x - S.F.x, Q.F.y - S.F.y]);
+  const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs, 0) - 10, x1 = Math.max(...xs) + 10, z0 = Math.min(...zs, 0) - 10, z1 = Math.max(...zs) + 10;
+  const k = Math.min(w / (x1 - x0), h / (z1 - z0)), ox = (w - k * (x1 - x0)) / 2, oz = (h - k * (z1 - z0)) / 2;
+  const X = (x) => ox + (x - x0) * k, Z = (z) => h - oz - (z - z0) * k;
+  cx.strokeStyle = '#333'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(0, Z(0)); cx.lineTo(w, Z(0)); cx.stroke();
+  cx.strokeStyle = '#ff5c8a'; cx.lineWidth = 2 * devicePixelRatio; cx.beginPath();
+  pts.forEach((p, i) => (i ? cx.lineTo : cx.moveTo).call(cx, X(p[0]), Z(p[1]))); cx.stroke();
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(X(P.F.x - S.F.x), Z(P.F.y - S.F.y), 4 * devicePixelRatio, 0, 7); cx.fill();
+  cx.fillStyle = '#8a8f99'; cx.font = `${10 * devicePixelRatio}px system-ui`;
+  cx.fillText('ground', 4, Z(0) - 4); cx.fillText(`${(x1 - x0 - 20).toFixed(0)} × ${(z1 - z0 - 20).toFixed(0)} mm`, 4, 12 * devicePixelRatio);
+}
+
+// ---------- update / UI ----------
+const $ = (id) => document.getElementById(id);
+const deg = (r) => (r * 180 / Math.PI).toFixed(1) + '°';
+function update(s) {
+  let P;
+  try { P = poseAt(s); $('err').textContent = ''; } catch (e) { $('err').textContent = e.message; return; }
+  for (const m of meshes) { m.matrix.copy(bodyMatrix(m.userData.body, P, s)); m.matrixWorldNeedsUpdate = true; }
+  const a = skelGeo.attributes.position;
+  LINKS.forEach(([p, q], i) => { a.setXYZ(2 * i, P[p].x, YS, P[p].y); a.setXYZ(2 * i + 1, P[q].x, YS, P[q].y); }); a.needsUpdate = true;
+  const d = dots.geometry.attributes.position; jointNames.forEach((k, i) => d.setXYZ(i, P[k].x, YS, P[k].y)); d.needsUpdate = true;
+  $('o_s').textContent = s.toFixed(2) + ' mm';
+  $('o_th').textContent = deg(s / M.R_pin);
+  $('o_fz').textContent = (P.F.y - S.F.y).toFixed(1) + ' mm';
+  $('o_fx').textContent = (P.F.x - S.F.x).toFixed(1) + ' mm';
+  $('o_fe').textContent = deg(ang(P.B, P.D));
+  $('o_kn').textContent = deg(ang(P.D, P.G) - ang(P.B, P.D));
+  plot(P);
+}
+let playing = true, t = 0, last = performance.now();
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '⏸ Pause' : '▶ Play'; };
+let front = false; $('cam').onclick = () => { front = !front; front ? frontView() : isoView(); $('cam').textContent = front ? '3D view' : 'Front view'; };
+$('s').oninput = () => { playing = false; $('play').textContent = '▶ Play'; update(+$('s').value); };
+const applyToggles = () => {
+  for (const m of meshes) if (m.userData.ghostable) { m.material.transparent = $('ghost').checked; m.material.opacity = $('ghost').checked ? 0.25 : 1; m.material.depthWrite = !$('ghost').checked; }
+  skel.visible = dots.visible = rail.visible = $('skel').checked; path.visible = $('trace').checked;
+};
+['ghost', 'skel', 'trace'].forEach((id) => ($(id).onchange = applyToggles)); applyToggles();
+function resize() { renderer.setSize(el.clientWidth, el.clientHeight); camera.aspect = el.clientWidth / el.clientHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+function loop(now) {
+  const dt = (now - last) / 1000; last = now;
+  if (playing) { t += dt * +$('speed').value; const s = M.stroke * (0.5 - 0.5 * Math.cos(t * 2)); $('s').value = s; update(s); }
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+}
+update(0); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
